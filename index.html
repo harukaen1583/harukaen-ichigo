@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>いちごの量ノート</title>
+<meta name="theme-color" content="#d7263d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="いちごノート">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 畑で使う道具。短い言葉、大きなボタン、迷わない。
+   IDEA: 収穫かごに挟む野帳。棟ごとの札に、指で印をつけていく。
+   PICTURE: 入力カードそのもの。赤の濃さで量が分かる5段階ボタン。
+   COLOUR and TYPE: いちごの赤が主、葉の緑が補助、白い紙。Zen Maru Gothic。
+   LAYOUT: 上に赤い帯、中は1列のカード、下に4つのタブ。 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf8,#1b1213);--card:light-dark(#fff,#261a1c);--ink:light-dark(#2a1b1d,#f6eaea);--mute:light-dark(#7a6668,#b9a3a5);--line:light-dark(#f0dcdc,#3d2a2d);--red:#d7263d;--leaf:light-dark(#2f7d32,#6cc070);--l1:light-dark(#fde7ea,#4a2a2f);--l2:light-dark(#f9b9c2,#7a2f3a);--l3:light-dark(#f07c8d,#a8384a);--l4:light-dark(#e0405a,#cf3f55);--l5:light-dark(#b3122b,#ee5a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:var(--red);color:#fff;padding:14px max(4vw,14px) 12px}
+header h1{margin:0;font-size:22px;line-height:1.2}
+#st{font-size:13px;opacity:.9;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:12px max(3vw,10px)}
+section[hidden]{display:none}
+h2{font-size:20px;margin:14px 0 6px}
+.note{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
+textarea{width:100%;min-height:120px}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ch b{font-size:19px}
+.vs{font-size:13px;color:var(--leaf)}
+.m{margin-top:8px}
+.mt{display:flex;justify-content:space-between;font-size:14px}
+.mt span{color:var(--mute)}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:3px}
+.lv button{padding:0;font-weight:700}
+.lv button.on{color:#fff;border-color:transparent}
+.lv button.on[data-v="1"]{background:var(--l1);color:var(--ink)}.lv button.on[data-v="2"]{background:var(--l2);color:var(--ink)}
+.lv button.on[data-v="3"]{background:var(--l3)}.lv button.on[data-v="4"]{background:var(--l4)}.lv button.on[data-v="5"]{background:var(--l5)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.res button{min-height:64px;font-weight:700}
+.res button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.big{font-size:28px;width:7em;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;min-width:2.4em;padding:1px 5px;border-radius:6px;text-align:center}
+.sun{color:var(--red)}.sat{color:#2b6cd4}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{display:flex;align-items:center;justify-content:center;min-height:60px;color:var(--mute);text-decoration:none;font-weight:700;font-size:15px}
+nav a.on{color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
+.ok{color:var(--leaf)}.ng{color:var(--red)}
+</style>
+</head>
+<body>
+<header><h1>いちごの量ノート</h1><div id="st">つないでいます…</div></header>
+<main>
+<section id="keyCard" hidden>
+  <h2>合言葉</h2>
+  <p class="note">はじめに一度だけ、合言葉を入れてください。このスマホが覚えておきます。</p>
+  <div class="row"><input id="keyInput" type="password" autocomplete="off" aria-label="合言葉"><button class="pri" id="keyBtn">はじめる</button></div>
+  <p class="note" id="keyMsg"></p>
+</section>
+<section id="asa">
+  <h2>朝の見回り</h2>
+  <div class="row"><input type="date" id="aDate"><button id="copyPrev">前回と同じにする</button></div>
+  <p class="note">系統ごとに、ぱっと見の印象で1〜5を押すだけ。押し直すと消えます。花と白・青い実は週に1回でも大丈夫。<span id="aCount"></span></p>
+  <div id="cards"></div>
+</section>
+<section id="yoyaku" hidden>
+  <h2>予約人数の取り込み</h2>
+  <div class="card" style="border:2.5px dashed var(--red)">
+  <ol style="margin:4px 0 8px;padding-left:1.4em">
+   <li>予約システムの<b>予約カレンダー(月表示)</b>を開く</li>
+   <li>画面の文字を<b>全部選んでコピー</b>(パソコンは Ctrl+A → Ctrl+C、スマホは長押し →「すべて選択」→「コピー」)</li>
+   <li>このアプリに戻り、<b>下の赤い枠の中</b>を長押し(パソコンは右クリック)して「貼り付け」</li>
+   <li>「読み取る」を押す</li>
+  </ol>
+  <label for="paste" style="font-weight:700;color:var(--red)">▼ ここに貼り付け</label>
+  <textarea id="paste" placeholder="ここを長押しして「貼り付け」" style="min-height:180px;border:2px solid var(--red);margin-top:4px"></textarea>
+  <div class="row"><label for="ym">月</label><input type="month" id="ym"><span class="note" style="margin:0">(貼った文字に「◯年◯月」があればそちらを使います)</span></div>
+  <p class="note" style="margin:0">読み取るのは日付・状態・人数・定員の数字だけ。貼り付けた文字は保存しません。</p>
+  </div>
+  <div class="row"><button class="pri" id="parse">読み取る</button><span id="pMsg"></span></div>
+  <div id="prev"></div>
+</section>
+<section id="yugata" hidden>
+  <h2>夕方のふり返り</h2>
+  <div class="row"><input type="date" id="eDate"></div>
+  <p class="note" id="eResv"></p>
+  <div class="card"><b>出納帳の来園人数</b><p id="eLed" style="margin:4px 0;font-size:20px"></p><div class="row"><button id="ledBtn">読み直す</button><span class="note" id="ledMsg" style="margin:0"></span></div></div>
+  <div class="card"><label for="vis"><b>来園した人数(出納帳にまだ無い時だけ手で入力)</b></label><div class="row"><input type="number" inputmode="numeric" min="0" id="vis" class="big"> 人</div></div>
+  <div class="card"><b>いちごは</b><div class="res m" id="resBtns"><button data-r="余った">余った</button><button data-r="ちょうど">ちょうど</button><button data-r="足りなかった">足りなかった</button></div></div>
+  <div class="card"><label for="memo"><b>ひとことメモ</b></label><textarea id="memo" placeholder="例: 午後は赤い実がほとんど無かった(お客さんの名前などは書かない)"></textarea></div>
+</section>
+<section id="ichiran" hidden>
+  <h2>ならべて見る</h2>
+  <p class="note">数字は系統の株数で重みをつけた平均(1=ほぼ無い 〜 5=とても多い)。</p>
+  <h2>これまで</h2><div class="scroll" id="past"></div>
+  <h2>品種ごと</h2><div class="row"><input type="date" id="vDate"></div><div class="scroll" id="byVar"></div>
+  <h2>これからの予約</h2><div class="scroll" id="future"></div>
+</section>
+</main>
+<nav><a href="#asa" data-t="asa">朝</a><a href="#yoyaku" data-t="yoyaku">予約</a><a href="#yugata" data-t="yugata">夕方</a><a href="#ichiran" data-t="ichiran">一覧</a></nav>
+<script>
+{
+const SEC=[
+ {id:'0s1',n:'0番 1系統',w:'北1〜7・南1〜7',p:3724,v:{うらら:22,恋:4,スター:1,あき:1}},
+ {id:'0s2',n:'0番 2系統',w:'北8〜13・南8〜13',p:3564,v:{スター:11,紅:5,あき:3,すず:3,白:2}},
+ {id:'0s3',n:'0番 3系統',w:'北14〜19・南14〜19',p:3192,v:{おいC:22,白:2}},
+ {id:'2s1',n:'2番 1系統',w:'南1〜11',p:2640,v:{うらら:21,おいC:1}},
+ {id:'2s2',n:'2番 2系統',w:'北1〜11',p:2233,v:{恋:10,白:4,紅:4,はるひ:3,うらら:1}},
+ {id:'2s3',n:'2番 3系統',w:'北12〜27',p:3436,v:{スター:26,あき:4,はるひ:1,おいC:1}},
+ {id:'2s4',n:'2番 4系統',w:'南12〜27',p:3995,v:{おいC:32}},
+ {id:'3s1',n:'3番',w:'ベッド1〜11',p:2762,v:{うらら:8,おいC:7,スター:4,恋:1,紅:1,あき:1}}];
+const VAR={うらら:'ほしうらら',スター:'スターナイト',おいC:'おいCベリー',恋:'恋みのり',紅:'紅ほっぺ',あき:'章姫',白:'白いちご',すず:'すず',はるひ:'はるひ'};
+const MET=[{k:'r',t:'今 赤い',s:'今日・明日の分'},{k:'s',t:'2〜3日で赤くなる',s:''},{k:'g',t:'白・青い実',s:'2〜4週間先'},{k:'f',t:'花',s:'1.5〜2か月先'}];
+const LV=['','ほぼ無い','少ない','ふつう','多い','とても多い'];
+const WD='日月火水木金土';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=ymd(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab=s=>{const d=pd(s),w=d.getDay();return `<span class="${w==0?'sun':w==6?'sat':''}">${d.getMonth()+1}/${d.getDate()}(${WD[w]})</span>`};
+const API_URL='ここに 保存用プログラムのアドレスが入ります';
+const days={},resv={},tm={},busy={},dirty={};let ready=false;
+const st=t=>$('st').textContent=t;
+function getKey(){try{return localStorage.getItem('ichigo_key')||''}catch(e){return memKey}}
+let memKey='';
+function setKey(k){memKey=k;try{k?localStorage.setItem('ichigo_key',k):localStorage.removeItem('ichigo_key')}catch(e){}}
+function showKey(m){$('keyCard').hidden=false;for(const x of document.querySelectorAll('main>section:not(#keyCard)'))x.hidden=true;document.querySelector('nav').style.display='none';$('keyMsg').textContent=m||''}
+async function api(action,data){
+  let r;
+  try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:getKey(),action,data})})}
+  catch(e){throw new Error('インターネットにつながりませんでした。入力はこのスマホに残っています。')}
+  if(!r.ok)throw new Error('通信できませんでした('+r.status+')');
+  const j=await r.json();
+  if(j&&j.auth){setKey('');showKey('合言葉が違います。もう一度入れてください。');throw new Error('合言葉が違います')}
+  if(!j||!j.ok)throw new Error(j&&j.error||'保存先から返事がありませんでした');
+  return j;
+}
+/* 保存: 種類と日ごとに、少し待ってからまとめて1回送る */
+function save(kind,d){const k=kind+'|'+d;dirty[k]=1;clearTimeout(tm[k]);tm[k]=setTimeout(()=>flush(kind,d),900);st('保存待ち…')}
+async function flush(kind,d){const k=kind+'|'+d;
+  if(busy[k]){tm[k]=setTimeout(()=>flush(kind,d),500);return}
+  if(!dirty[k])return;delete dirty[k];busy[k]=1;st('保存中…');
+  const x=day(d);
+  try{
+    if(kind==='obs')await api('saveObs',{date:d,obs:x.obs});
+    else await api('saveEvening',{date:d,visitors:x.visitors,result:x.result,note:x.note});
+    if(!Object.keys(dirty).length)st('保存しました');
+  }catch(e){dirty[k]=1;st('保存できませんでした: '+e.message);tm[k]=setTimeout(()=>flush(kind,d),15000)}
+  busy[k]=0;
+}
+const day=d=>days[d]||(days[d]={obs:{}});
+function touch(d,kind){save(kind||'eve',d)}
+/* 指数: 株数で重みをつけた平均 */
+function idx(obs,k,filt){let s=0,w=0;for(const c of SEC){const v=obs&&obs[c.id]&&obs[c.id][k];if(!v)continue;const wt=filt?filt(c):c.p;if(!wt)continue;s+=v*wt;w+=wt}return w?s/w:null}
+const cell=v=>v==null?'<td>―</td>':`<td><span class="dot" style="background:var(--l${Math.round(v)});color:${v>=2.5?'#fff':'inherit'}">${v.toFixed(1)}</span></td>`;
+
+/* 朝 */
+function renderAsa(){
+  const d=$('aDate').value,o=(days[d]||{}).obs||{};
+  $('cards').innerHTML=SEC.map(c=>`<div class="card"><div class="ch"><b>${c.n} <small style="font-size:13px;color:var(--mute)">${c.w}</small></b><span class="vs">${Object.keys(c.v).join('・')}</span></div>`+
+   MET.map(m=>{const v=o[c.id]&&o[c.id][m.k]||0;return `<div class="m"><div class="mt">${m.t}<span>${v?LV[v]:m.s}</span></div><div class="lv">`+
+    [1,2,3,4,5].map(i=>`<button data-c="${c.id}" data-k="${m.k}" data-v="${i}" class="${v==i?'on':''}" aria-label="${c.n} ${m.t} ${LV[i]}">${i}</button>`).join('')+'</div></div>'}).join('')+'</div>').join('');
+  const n=SEC.filter(c=>o[c.id]&&(o[c.id].r||o[c.id].s)).length;
+  $('aCount').textContent=` 今日の入力: ${n}/${SEC.length}系統`;
+}
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;
+  const d=$('aDate').value,x=day(d),c=b.dataset.c,k=b.dataset.k,v=+b.dataset.v;
+  x.obs[c]=x.obs[c]||{};if(x.obs[c][k]===v)delete x.obs[c][k];else x.obs[c][k]=v;
+  touch(d,'obs');renderAsa()});
+$('copyPrev').onclick=()=>{const d=$('aDate').value;const p=Object.keys(days).filter(k=>k<d&&Object.keys(days[k].obs||{}).length).sort().pop();
+  if(!p){st('前回の記録がありません');return}day(d).obs=JSON.parse(JSON.stringify(days[p].obs));touch(d,'obs');renderAsa();st(pd(p).getMonth()+1+'/'+pd(p).getDate()+'の記録を写しました。違う所だけ押し直してください')};
+
+/* 予約の貼り付けを読む: 数字だけ取り出す */
+function parseCal(txt,ym){
+  txt=txt.normalize('NFKC');
+  const m=txt.match(/(\d{4})\s*年\s*(\d{1,2})\s*月/);if(m)ym=m[1]+'-'+pad(m[2]);
+  const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const blk={};let last=0,on=false;
+  for(const L of lines){
+    const dm=L.match(/^(\d{1,2})\s*日?(?=\s|$|\()/);const n=dm?+dm[1]:0;
+    if(n===1&&!on){on=true;last=1;blk[1]=L.slice(dm[0].length);continue}
+    if(n===1&&on)break;
+    if(on&&n===last+1&&n<=31){last=n;blk[n]=L.slice(dm[0].length);continue}
+    if(on)blk[last]+='\n'+L;
+  }
+  const out=[];
+  for(const k in blk){const t=blk[k];
+    const g=re=>{const x=t.match(re);return x?+x[1]:null};
+    const r={a:g(/大人\s*[::]?\s*(\d+)/),c:g(/小学生\s*[::]?\s*(\d+)/),i:g(/幼児\s*[::]?\s*(\d+)/)};
+    const f=t.match(/(\d+)\s*\/\s*(\d+)/);r.n=f?+f[1]:null;r.cap=f?+f[2]:null;
+    const s=t.match(/受付中|受付終了|休園日|満席|受付前/);r.st=s?s[0]:'';
+    if(r.n==null&&r.a!=null)r.n=(r.a||0)+(r.c||0)+(r.i||0);
+    if(r.n==null&&!r.st)continue;
+    out.push({d:ym+'-'+pad(k),...r});
+  }
+  return{ym,out};
+}
+let parsed=[];
+$('parse').onclick=()=>{const{ym,out}=parseCal($('paste').value,$('ym').value);parsed=out;$('ym').value=ym;
+  $('paste').value='';
+  if(!out.length){$('pMsg').textContent='読み取れませんでした。コピーの仕方を教えてもらえれば合わせます。';$('prev').innerHTML='';return}
+  $('pMsg').textContent=`${out.length}日分 読み取りました。合っていれば保存してください。`;
+  $('prev').innerHTML=`<table><tr><th>日</th><th>状態</th><th>大人</th><th>小学生</th><th>幼児</th><th>予約/定員</th></tr>`+
+   out.map(r=>`<tr><td>${lab(r.d)}</td><td>${esc(r.st)}</td><td>${r.a??''}</td><td>${r.c??''}</td><td>${r.i??''}</td><td>${r.n??''}/${r.cap??''}</td></tr>`).join('')+
+   `</table><div class="row"><button class="pri" id="svR">この内容で保存</button></div>`;
+  $('svR').onclick=async()=>{st('保存中…');
+    try{await api('saveResv',parsed);for(const r of parsed){const{d,...x}=r;resv[d]=x}
+      st(`予約 ${parsed.length}日分を保存しました`);$('prev').innerHTML='';$('pMsg').textContent='保存しました。';parsed=[]}
+    catch(e){st('保存できませんでした: '+e.message)}}};
+
+/* 夕方 */
+function renderYu(){const d=$('eDate').value,x=days[d]||{},r=resv[d];
+  $('eResv').textContent=r?`この日の予約: ${r.n??'?'}人(大人${r.a??'-'}・小学生${r.c??'-'}・幼児${r.i??'-'})`:'この日の予約はまだ取り込まれていません';
+  const L=x.ledger;$('eLed').textContent=L?`${L.n}人(大人${L.a}・小学生${L.c}・幼児${L.i})`:'まだ出納帳に入っていません';
+  if(document.activeElement!==$('vis'))$('vis').value=x.visitors??'';
+  if(document.activeElement!==$('memo'))$('memo').value=x.note??'';
+  for(const b of $('resBtns').children)b.classList.toggle('on',b.dataset.r===x.result)}
+$('vis').oninput=()=>{const d=$('eDate').value,v=$('vis').value;const x=day(d);if(v==='')delete x.visitors;else x.visitors=+v;touch(d)};
+$('memo').oninput=()=>{const d=$('eDate').value;day(d).note=$('memo').value.slice(0,500);touch(d)};
+$('resBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=$('eDate').value,x=day(d);x.result=x.result===b.dataset.r?undefined:b.dataset.r;if(!x.result)delete x.result;touch(d);renderYu()};
+
+/* 一覧 */
+function renderList(){
+  const from=ymd(new Date(Date.now()-40*864e5));
+  const ds=[...new Set([...Object.keys(days),...Object.keys(resv)])].filter(d=>d>=from&&d<=today).sort().reverse();
+  $('past').innerHTML=ds.length?`<table><tr><th>日</th><th>予約</th><th>来園</th><th>結果</th><th>今赤い</th><th>2〜3日</th><th>白青</th><th>花</th></tr>`+
+   ds.map(d=>{const x=days[d]||{},o=x.obs,r=resv[d];const rc=x.result==='余った'?'':x.result==='足りなかった'?'ng':'ok';
+    return `<tr><td>${lab(d)}</td><td>${r&&r.n!=null?r.n:'―'}</td><td>${x.ledger?x.ledger.n:(x.visitors??'―')}</td><td class="${rc}">${esc(x.result||'―')}</td>${cell(idx(o,'r'))}${cell(idx(o,'s'))}${cell(idx(o,'g'))}${cell(idx(o,'f'))}</tr>`}).join('')+'</table>'
+   :'<p class="note">まだ記録がありません。朝の見回りから始めてください。</p>';
+  const vd=$('vDate').value,vo=(days[vd]||{}).obs;
+  $('byVar').innerHTML=vo&&Object.keys(vo).length?`<table><tr><th>品種</th><th>株数の目安</th><th>今赤い</th><th>2〜3日</th><th>白青</th><th>花</th></tr>`+
+   Object.keys(VAR).map(v=>{const f=c=>c.v[v]?c.p*c.v[v]/Object.values(c.v).reduce((a,b)=>a+b,0):0;const n=Math.round(SEC.reduce((a,c)=>a+f(c),0)/10)*10;
+    return `<tr><td>${VAR[v]}</td><td>${n.toLocaleString()}</td>${cell(idx(vo,'r',f))}${cell(idx(vo,'s',f))}${cell(idx(vo,'g',f))}${cell(idx(vo,'f',f))}</tr>`}).join('')+
+   '</table><p class="note">系統の印象を、その系統に植わっている品種の割合で分けた目安です。</p>':'<p class="note">この日の朝の記録がありません。</p>';
+  const fs=Object.keys(resv).filter(d=>d>today).sort().slice(0,90);
+  $('future').innerHTML=fs.length?`<table><tr><th>日</th><th>状態</th><th>予約/定員</th><th>大人</th><th>小学生</th><th>幼児</th></tr>`+
+   fs.map(d=>{const r=resv[d];return `<tr><td>${lab(d)}</td><td>${esc(r.st)}</td><td>${r.n??''}/${r.cap??''}</td><td>${r.a??''}</td><td>${r.c??''}</td><td>${r.i??''}</td></tr>`}).join('')+'</table>'
+   :'<p class="note">予約がまだ取り込まれていません。「予約」タブから貼り付けてください。</p>';
+}
+/* 読み込み(出納帳の来園人数も一緒に届く) */
+async function load(){
+  if(!getKey()){showKey('');return}
+  $('ledMsg').textContent='読んでいます…';st('読み込み中…');
+  try{const j=await api('load');const D=j.data||{};
+    for(const d in D.days){if(Object.keys(dirty).some(k=>k.endsWith('|'+d)))continue;days[d]=D.days[d];days[d].obs=days[d].obs||{}}
+    for(const d in D.resv)resv[d]=D.resv[d];
+    ready=true;st('記録は自動で保存されます');
+    $('ledMsg').textContent=D.ledgerError||'出納帳を読みました。今日の分は出納帳に入力された後に出ます';
+    $('keyCard').hidden=true;document.querySelector('nav').style.display='';render();
+  }catch(e){$('ledMsg').textContent='';if(getKey())st('読み込めませんでした: '+e.message)}
+}
+$('ledBtn').onclick=load;
+$('keyBtn').onclick=()=>{const k=$('keyInput').value.trim();if(!k){$('keyMsg').textContent='合言葉を入れてください';return}setKey(k);$('keyInput').value='';$('keyMsg').textContent='確かめています…';load()};
+$('keyInput').onkeydown=e=>{if(e.key==='Enter')$('keyBtn').click()};
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ready&&!Object.keys(dirty).length)load()});
+function render(){const t=(location.hash||'#asa').slice(1);const tab=['asa','yoyaku','yugata','ichiran'].includes(t)?t:'asa';
+  if(!$('keyCard').hidden)return;
+  for(const s of document.querySelectorAll('main>section:not(#keyCard)'))s.hidden=s.id!==tab;
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.t===tab);
+  if(tab==='asa')renderAsa();if(tab==='yugata')renderYu();if(tab==='ichiran')renderList()}
+for(const id of['aDate','eDate','vDate'])$(id).value=today;
+$('ym').value=today.slice(0,7);
+for(const id of['aDate','eDate','vDate'])$(id).onchange=render;
+addEventListener('hashchange',render);render();
+
+load();
+}
+</script>
+</body>
+</html>
