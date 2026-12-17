@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .mt{display:flex;justify-content:space-between;font-size:14px}
 .mt span{color:var(--mute)}
 .lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:3px}
-.lv button{padding:0;font-weight:700}
+.lv button{padding:0 2px;font-weight:700;font-size:15px;white-space:nowrap}
 .lv button.on{color:#fff;border-color:transparent}
 .lv button.on[data-v="1"]{background:var(--l1);color:var(--ink)}.lv button.on[data-v="2"]{background:var(--l2);color:var(--ink)}
 .lv button.on[data-v="3"]{background:var(--l3)}.lv button.on[data-v="4"]{background:var(--l4)}.lv button.on[data-v="5"]{background:var(--l5)}
@@ -76,7 +76,7 @@ nav a.on{color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
 <section id="asa">
   <h2>朝の見回り</h2>
   <div class="row"><input type="date" id="aDate"><button id="copyPrev">前回と同じにする</button></div>
-  <p class="note">系統ごとに、ぱっと見の印象で1〜5を押すだけ。押し直すと消えます。花と白・青い実は週に1回でも大丈夫。<span id="aCount"></span></p>
+  <p class="note">系統ごとに、ぱっと見の印象で「無い〜鈴なり」を押すだけ。押し直すと消えます。花と白・青い実は週に1回でも大丈夫。<span id="aCount"></span></p>
   <div id="cards"></div>
 </section>
 <section id="yoyaku" hidden>
@@ -107,7 +107,7 @@ nav a.on{color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
 </section>
 <section id="ichiran" hidden>
   <h2>ならべて見る</h2>
-  <p class="note">数字は系統の株数で重みをつけた平均(1=ほぼ無い 〜 5=とても多い)。</p>
+  <p class="note">言葉は系統の株数で重みをつけた平均です。色が濃いほど多い。</p>
   <h2>これまで</h2><div class="scroll" id="past"></div>
   <h2>品種ごと</h2><div class="row"><input type="date" id="vDate"></div><div class="scroll" id="byVar"></div>
   <h2>これからの予約</h2><div class="scroll" id="future"></div>
@@ -127,7 +127,7 @@ const SEC=[
  {id:'3s1',n:'3番',w:'ベッド1〜11',p:2762,v:{うらら:8,おいC:7,スター:4,恋:1,紅:1,あき:1}}];
 const VAR={うらら:'ほしうらら',スター:'スターナイト',おいC:'おいCベリー',恋:'恋みのり',紅:'紅ほっぺ',あき:'章姫',白:'白いちご',すず:'すず',はるひ:'はるひ'};
 const MET=[{k:'r',t:'今 赤い',s:'今日・明日の分'},{k:'s',t:'2〜3日で赤くなる',s:''},{k:'g',t:'白・青い実',s:'2〜4週間先'},{k:'f',t:'花',s:'1.5〜2か月先'}];
-const LV=['','ほぼ無い','少ない','ふつう','多い','とても多い'];
+const LV=['','無い','少ない','普通','多い','鈴なり'];
 const WD='日月火水木金土';
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -170,14 +170,14 @@ const day=d=>days[d]||(days[d]={obs:{}});
 function touch(d,kind){save(kind||'eve',d)}
 /* 指数: 株数で重みをつけた平均 */
 function idx(obs,k,filt){let s=0,w=0;for(const c of SEC){const v=obs&&obs[c.id]&&obs[c.id][k];if(!v)continue;const wt=filt?filt(c):c.p;if(!wt)continue;s+=v*wt;w+=wt}return w?s/w:null}
-const cell=v=>v==null?'<td>―</td>':`<td><span class="dot" style="background:var(--l${Math.round(v)});color:${v>=2.5?'#fff':'inherit'}">${v.toFixed(1)}</span></td>`;
+const cell=v=>v==null?'<td>―</td>':`<td><span class="dot" title="${v.toFixed(1)}" style="background:var(--l${Math.round(v)});color:${v>=2.5?'#fff':'inherit'}">${LV[Math.round(v)]}</span></td>`;
 
 /* 朝 */
 function renderAsa(){
   const d=$('aDate').value,o=(days[d]||{}).obs||{};
   $('cards').innerHTML=SEC.map(c=>`<div class="card"><div class="ch"><b>${c.n} <small style="font-size:13px;color:var(--mute)">${c.w}</small></b><span class="vs">${Object.keys(c.v).join('・')}</span></div>`+
-   MET.map(m=>{const v=o[c.id]&&o[c.id][m.k]||0;return `<div class="m"><div class="mt">${m.t}<span>${v?LV[v]:m.s}</span></div><div class="lv">`+
-    [1,2,3,4,5].map(i=>`<button data-c="${c.id}" data-k="${m.k}" data-v="${i}" class="${v==i?'on':''}" aria-label="${c.n} ${m.t} ${LV[i]}">${i}</button>`).join('')+'</div></div>'}).join('')+'</div>').join('');
+   MET.map(m=>{const v=o[c.id]&&o[c.id][m.k]||0;return `<div class="m"><div class="mt">${m.t}<span>${m.s}</span></div><div class="lv">`+
+    [1,2,3,4,5].map(i=>`<button data-c="${c.id}" data-k="${m.k}" data-v="${i}" class="${v==i?'on':''}" aria-label="${c.n} ${m.t} ${LV[i]}">${LV[i]}</button>`).join('')+'</div></div>'}).join('')+'</div>').join('');
   const n=SEC.filter(c=>o[c.id]&&(o[c.id].r||o[c.id].s)).length;
   $('aCount').textContent=` 今日の入力: ${n}/${SEC.length}系統`;
 }
