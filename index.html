@@ -136,7 +136,7 @@ const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const today=ymd(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lab=s=>{const d=pd(s),w=d.getDay();return `<span class="${w==0?'sun':w==6?'sat':''}">${d.getMonth()+1}/${d.getDate()}(${WD[w]})</span>`};
-const API_URL='ここに 保存用プログラムのアドレスが入ります';
+const API_URL='https://script.google.com/macros/s/AKfycbwG31Cqisqd6k51zXwZBzQO-EXjb9HKQekzlD0PB1Y6WgjjYGnkqXtF2buhSEJtcxE6/exec';
 const days={},resv={},tm={},busy={},dirty={};let ready=false;
 const st=t=>$('st').textContent=t;
 function getKey(){try{return localStorage.getItem('ichigo_key')||''}catch(e){return memKey}}
