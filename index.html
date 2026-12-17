@@ -142,7 +142,7 @@ const st=t=>$('st').textContent=t;
 function getKey(){try{return localStorage.getItem('ichigo_key')||''}catch(e){return memKey}}
 let memKey='';
 function setKey(k){memKey=k;try{k?localStorage.setItem('ichigo_key',k):localStorage.removeItem('ichigo_key')}catch(e){}}
-function showKey(m){$('keyCard').hidden=false;for(const x of document.querySelectorAll('main>section:not(#keyCard)'))x.hidden=true;document.querySelector('nav').style.display='none';$('keyMsg').textContent=m||''}
+function showKey(m){st('合言葉を入れてください');$('keyCard').hidden=false;for(const x of document.querySelectorAll('main>section:not(#keyCard)'))x.hidden=true;document.querySelector('nav').style.display='none';$('keyMsg').textContent=m||''}
 async function api(action,data){
   let r;
   try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:getKey(),action,data})})}
